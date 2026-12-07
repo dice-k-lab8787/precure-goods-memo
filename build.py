@@ -94,6 +94,41 @@ def buy_link(row, ctx):
     return out
 
 
+def rakuten_box(item_id, ctx):
+    """楽天アフィリエイトの「商品リンク作成」でコピーしたソースを、手を加えずにそのまま差し込む。
+    置き場所：data/rakuten/<id>.html（ファイルがなければ何も出さない）。
+    楽天のガイドラインで HTML の変更・画像の加工は禁止なので、中身は書き換えない。"""
+    f = DATA / "rakuten" / f"{item_id}.html"
+    if not f.exists():
+        return ""
+    src = f.read_text(encoding="utf-8-sig").strip()
+    if not src:
+        return ""
+    if "rakuten.co.jp" not in src:
+        sys.exit(f"{f.name}: 楽天アフィリエイトのリンクのソースではないようです")
+    ctx.has_pr = True
+    return ('<div class="rakuten"><p class="rakuten-head"><span class="pr" title="広告（アフィリエイトのリンク）">PR</span>'
+            ' 楽天市場で見る</p>\n' + src +
+            '\n<p class="small">楽天市場の商品ページへのリンクです（楽天アフィリエイト）。'
+            '値段・在庫は変わるので、リンク先で確かめてください。</p></div>')
+
+
+def rakuten_thumb(item_id, ctx):
+    """カレンダーのカードに出す小さな写真。楽天アフィリエイトの「画像のみ」のソースを書き換えずに差し込む。
+    置き場所：data/rakuten/<id>.thumb.html（なければ何も出さない）。"""
+    f = DATA / "rakuten" / f"{item_id}.thumb.html"
+    if not f.exists():
+        return ""
+    src = f.read_text(encoding="utf-8-sig").strip()
+    if not src:
+        return ""
+    if "rakuten.co.jp" not in src:
+        sys.exit(f"{f.name}: 楽天アフィリエイトのリンクのソースではないようです")
+    ctx.has_pr = True
+    return ('<div class="thumb"><span class="pr" title="広告（アフィリエイトのリンク）。押すと楽天市場の商品ページが開きます">PR 楽天</span>\n'
+            + src + "\n</div>")
+
+
 def status_of(row, today):
     d = row["_deadline"]
     if d is None:
@@ -147,6 +182,7 @@ def card(row, today, ctx):
         f'<article class="{cls}" id="{e(row["id"])}" data-tag="{e(tag)}"'
         + (f' data-deadline="{row["_deadline"].isoformat()}" data-md="{e(md(row["_deadline"]))}"' if row["_deadline"] else "")
         + ">",
+        rakuten_thumb(row["id"], ctx),
         date_tile(row, "soon" if soon else kind),
         '<div class="cbody">',
         f'<p class="meta"><span class="tag t-{TAGS[tag]}">{e(tag)}</span> '
@@ -231,8 +267,10 @@ def item_page(row, today, ctx):
         f'<h1>{e(row["name"])}</h1>',
         f'<p class="series">{e(row["series"])}</p>',
         "</div></div>",
-        "<!-- 商品の画像（楽天アフィリエイトの画像つきリンク）予定 -->",
+        '<div class="item-top">',
+        rakuten_box(row["id"], ctx) or "<!-- 商品の画像（楽天アフィリエイトの画像つきリンク）予定 -->",
         '<section class="recbox"><h2>こんな人におすすめ</h2>', f"<ul>{who}</ul></section>",
+        "</div>",
         f'<h2>選ぶときのポイント</h2><p>{e(rec["point"])}</p>' if rec["point"] else "",
         f'<h2>気をつけたいこと</h2><p>{e(rec["caution"])}</p>' if rec["caution"] else "",
         '<h2>基本の情報</h2>', '<dl class="facts">',
@@ -313,7 +351,7 @@ def toys_table(rows, cat, ctx):
             if k == "name":
                 if r.get("memo"):
                     v += f'<br><span class="memo">{e(r["memo"])}</span>'
-                v += f"<br>{buy_link(r, ctx)}"
+                v += f"<br>{buy_link(r, ctx)}" + rakuten_box(r["id"], ctx)
                 out.append(f'<th scope="row">{v}</th>')
                 continue
             out.append(f'<td data-label="{e(h)}">{v}</td>')

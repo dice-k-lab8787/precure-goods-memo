@@ -258,6 +258,12 @@ h3 { font-size: 1.06rem; margin: 0; line-height: 1.5; }
 .reclink:hover { background: #ffd3e3; }
 .next[hidden] { display: none; }
 
+/* ── 楽天の画像つきリンク（中身は楽天のソースのまま。外側の枠だけ） ── */
+.rakuten { max-width: 760px; margin: 0 0 30px; padding: 16px 18px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); overflow-x: auto; }
+.rakuten-head { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+.rakuten .small { margin: 8px 0 0; }
+td .rakuten, th .rakuten { margin: 10px 0 0; box-shadow: none; font-weight: 400; }
+
 /* ── 商品ごとのページ ── */
 .back { margin: 28px 0 0; font-size: 14px; font-weight: 700; }
 .back a { text-decoration: none; }
@@ -284,13 +290,13 @@ main > section, main > dl { margin-left: 0; }
 
 /* ── 表（おもちゃ選び） ── */
 .tablewrap { overflow-x: auto; border-radius: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--paper); margin: 12px 0 28px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { border-bottom: 1px solid var(--line); padding: 12px 14px; text-align: left; vertical-align: top; }
-tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-thead th { background: var(--ink); color: #fff; font-weight: 700; font-size: 12.5px; letter-spacing: .05em; white-space: nowrap; }
-tbody th { font-weight: 700; min-width: 15em; }
-tbody td:nth-child(2) { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--pink-deep); white-space: nowrap; }
-tbody tr:hover { background: #fff6fa; }
+.tablewrap > table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tablewrap > table > * > tr > th, .tablewrap > table > * > tr > td { border-bottom: 1px solid var(--line); padding: 12px 14px; text-align: left; vertical-align: top; }
+.tablewrap > table > tbody > tr:last-child > th, .tablewrap > table > tbody > tr:last-child > td { border-bottom: 0; }
+.tablewrap > table > thead > tr > th { background: var(--ink); color: #fff; font-weight: 700; font-size: 12.5px; letter-spacing: .05em; white-space: nowrap; }
+.tablewrap > table > tbody > tr > th { font-weight: 700; min-width: 15em; }
+.tablewrap > table > tbody > tr > td:nth-child(2) { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--pink-deep); white-space: nowrap; }
+.tablewrap > table > tbody > tr:hover { background: #fff6fa; }
 
 /* ── フッター ── */
 footer.site {
@@ -320,12 +326,12 @@ footer.site p { max-width: 760px; }
 }
 @media (max-width: 600px) {
   .tablewrap { border: 0; box-shadow: none; background: none; overflow: visible; }
-  table, thead, tbody, tr, th, td { display: block; }
-  thead { display: none; }
-  tbody tr { border: 1px solid var(--line); border-radius: 22px; margin: 14px 0; padding: 14px 18px; background: var(--paper); box-shadow: var(--shadow); }
-  tbody th, tbody td { border: 0; padding: 3px 0; min-width: 0; }
-  tbody th { font-size: 1.02rem; }
-  td[data-label]::before { content: attr(data-label) "："; color: var(--muted); font-size: 12px; font-family: system-ui, sans-serif; font-weight: 400; }
+  .tablewrap > table, .tablewrap > table > thead, .tablewrap > table > tbody, .tablewrap > table > tbody > tr, .tablewrap > table > tbody > tr > th, .tablewrap > table > tbody > tr > td { display: block; }
+  .tablewrap > table > thead { display: none; }
+  .tablewrap > table > tbody > tr { border: 1px solid var(--line); border-radius: 22px; margin: 14px 0; padding: 14px 18px; background: var(--paper); box-shadow: var(--shadow); }
+  .tablewrap > table > tbody > tr > th, .tablewrap > table > tbody > tr > td { border: 0; padding: 3px 0; min-width: 0; }
+  .tablewrap > table > tbody > tr > th { font-size: 1.02rem; }
+  .tablewrap > table > tbody > tr > td[data-label]::before { content: attr(data-label) "："; color: var(--muted); font-size: 12px; font-family: system-ui, sans-serif; font-weight: 400; }
   .card { grid-template-columns: 62px 1fr; gap: 12px; padding: 14px; border-radius: 22px; }
   .date { width: 62px; height: 80px; border-radius: 16px; }
   .date .day { font-size: 2.1rem; }
@@ -342,3 +348,16 @@ footer.site p { max-width: 760px; }
   .chips, .next { display: none; }
   .card, .tablewrap, .hero { box-shadow: none; }
 }
+.rakuten table { border-collapse: separate; }
+.rakuten { font-family: system-ui, sans-serif; }
+.item-top { display: grid; gap: 24px; align-items: start; }
+.item-top .rakuten { width: fit-content; max-width: 100%; margin: 0; }
+.item-top .rakuten .small { max-width: 310px; }
+@media (min-width: 900px) { .item-top { grid-template-columns: auto minmax(0, 1fr); } .item-top .recbox { max-width: none; } }
+.item-top + h2 { margin-top: 44px; }
+@media (min-width: 900px) { .item-top:not(:has(.rakuten)) { grid-template-columns: minmax(0, 760px); } }
+
+/* ── カードの写真（楽天の「画像のみ」リンク。中身は楽天のソースのまま） ── */
+.thumb { grid-column: 1 / -1; position: relative; display: grid; place-items: center; min-height: 120px; margin: -4px -6px 2px; padding: 10px; border-radius: 20px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.thumb img { display: block; max-width: 100%; height: auto; }
+.thumb .pr { position: absolute; top: 10px; left: 10px; z-index: 1; }
