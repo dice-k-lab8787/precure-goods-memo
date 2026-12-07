@@ -410,8 +410,14 @@ def layout(site, meta, body, pages, ctx, updated):
         + f'>{e(p["nav"])}</a>'
         for p in pages
     )
+    # 広告の表示：ページの頭には短い1行（景品表示法のステマ規制では、末尾だけの表示は「分かりにくい表示」の例）。
+    # くわしい説明はページの下（#ad）に置く。
     pr_notice = (
-        '<p class="prnotice">このページには広告（アフィリエイトのリンク）を含みます。'
+        '<p class="prline"><span class="pr">PR</span> 広告を含みます　<a href="#ad">くわしく</a></p>'
+        if ctx.has_pr else ""
+    )
+    pr_foot = (
+        '<p id="ad"><span class="pr">PR</span> このページには広告（アフィリエイトのリンク）を含みます。'
         '「PR」と付いたリンクから買い物があると、運営者に紹介料が入ることがあります。</p>'
         if ctx.has_pr else ""
     )
@@ -448,6 +454,7 @@ def layout(site, meta, body, pages, ctx, updated):
 {body}
 </main>
 <footer class="site">
+{pr_foot}
 <p>このサイトは個人が運営する<strong>非公式</strong>のまとめです。東映アニメーション・各メーカー・各店とは関係ありません。値段や日程は変わることがあるので、買う前に必ず公式ページで確かめてください。</p>
 <p>運営：{e(site["operator"])}（X：<a href="https://x.com/{e(site["x_account"])}" rel="noopener" target="_blank">@{e(site["x_account"])}</a>）｜<a href="about.html">このサイトについて・プライバシーポリシー</a></p>
 {amazon_html}
