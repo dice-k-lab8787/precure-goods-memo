@@ -299,7 +299,7 @@ def hero(rows, today, site, updated):
     """トップの大きな見出し：次の締切までの日数、件数、3週間ぶんの日めくり。"""
     opened, nodate, _ = split_rows(rows, today)
     out = ['<section class="hero">', '<div class="hero-text">',
-           '<p class="eyebrow">UNOFFICIAL FAN MEMO<span>非公式</span></p>',
+           '<p class="eyebrow">UNOFFICIAL FAN SITE<span>非公式</span></p>',
            '<h1><span>プリキュアの</span><span>グッズ・コラボ</span><br><span><em>予約締切</em>カレンダー</span></h1>',
            '<p class="lead">大人のファン向けに、あちこちの店に散らばる予約の締切を、近い順に1枚にまとめています。</p>',
            f'<p class="updated">最終更新 {e(updated)}　次の更新 {e(site["next_update"])}</p>',
