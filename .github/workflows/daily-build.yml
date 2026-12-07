@@ -1,0 +1,27 @@
+# 毎日 0:10（日本時間）ごろにページを作り直す。
+# 「あと◯日」の表示、日めくりの帯、締切を過ぎた商品の移動を、その日の日付に合わせるため。
+name: daily-build
+on:
+  schedule:
+    - cron: "10 15 * * *"   # UTC 15:10 = 日本時間 0:10
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python build.py
+      - name: 変わっていれば docs を送る
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || (git commit -m "毎日の作り直し" && git push)
