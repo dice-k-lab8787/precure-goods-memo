@@ -100,6 +100,9 @@ def rakuten_box(item_id, ctx):
     楽天のガイドラインで HTML の変更・画像の加工は禁止なので、中身は書き換えない。"""
     f = DATA / "rakuten" / f"{item_id}.html"
     if not f.exists():
+        # 「画像とテキスト」がなければ、カード用の「画像のみ」（<id>.thumb.html）を使う
+        f = DATA / "rakuten" / f"{item_id}.thumb.html"
+    if not f.exists():
         return ""
     src = f.read_text(encoding="utf-8-sig").strip()
     if not src:
@@ -338,29 +341,32 @@ TOY_COLS = [("name", "商品名"), ("price", "希望小売価格（税込）"), 
 
 
 def toys_table(rows, cat, ctx):
+    """おもちゃの一覧。1商品＝1枚のカード（写真 → 名前 → 値段 → 項目を1行ずつ）。"""
     sel = [r for r in rows if r["category"] == cat]
     if not sel:
         sys.exit(f"toys.csv に category={cat} の行がありません")
-    out = ['<div class="tablewrap"><table>', "<thead><tr>"]
-    out += [f"<th>{e(h)}</th>" for _, h in TOY_COLS]
-    out.append("<th>公式・確認日</th></tr></thead><tbody>")
+    out = ['<div class="toygrid">']
     for r in sel:
-        out.append(f'<tr id="{e(r["id"])}">')
+        out.append(f'<article class="toy" id="{e(r["id"])}">')
+        out.append(rakuten_thumb(r["id"], ctx))
+        out.append(f'<h4>{e(r["name"])}</h4>')
+        out.append(f'<p class="toyprice">{e(r["price"])}<small>希望小売価格（税込）</small></p>')
+        out.append('<dl class="toyfacts">')
         for k, h in TOY_COLS:
-            v = e(r[k]) or "—"
-            if k == "name":
-                if r.get("memo"):
-                    v += f'<br><span class="memo">{e(r["memo"])}</span>'
-                v += f"<br>{buy_link(r, ctx)}" + rakuten_box(r["id"], ctx)
-                out.append(f'<th scope="row">{v}</th>')
+            if k in ("name", "price"):
                 continue
-            out.append(f'<td data-label="{e(h)}">{v}</td>')
+            out.append(f'<div><dt>{e(h)}</dt><dd>{e(r[k]) or "—"}</dd></div>')
+        out.append("</dl>")
+        if r.get("memo"):
+            out.append(f'<p class="memo">{e(r["memo"])}</p>')
         out.append(
-            f'<td data-label="公式・確認日"><a href="{e(r["url"])}" rel="noopener" target="_blank">公式ページ</a>'
-            f'<br><span class="checked">{e(r["checked"])}</span></td></tr>'
+            f'<p class="links"><a href="{e(r["url"])}" rel="noopener" target="_blank">公式ページ</a>'
+            f'<span class="checked">{e(r["checked"])} 確認</span></p>'
         )
-    out.append("</tbody></table></div>")
-    return "\n".join(out)
+        out.append(f'<p class="buyrow">{buy_link(r, ctx)}</p>')
+        out.append("</article>")
+    out.append("</div>")
+    return "\n".join(x for x in out if x)
 
 
 # ---------------------------------------------------------------- ページ
