@@ -1,0 +1,11 @@
+{
+  "site_name": "プリキュアグッズ予約メモ（非公式）",
+  "site_description": "大人のプリキュアファン向けに、グッズ・コラボの予約締切を締切が近い順にまとめる非公式のメモ。値段・売る店・締切は公式ページで確かめて載せます。",
+  "operator": "Dice-K-ラボ",
+  "x_account": "dice_k_lab",
+  "base_url": "https://dice-k-lab8787.github.io/precure-goods-memo/",
+  "noindex": true,
+  "analytics_html": "",
+  "amazon_associate_text": "",
+  "next_update": "12月13日（日）ごろ"
+}

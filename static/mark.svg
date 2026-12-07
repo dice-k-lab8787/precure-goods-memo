@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- 自作の印：カレンダーとハートときらめき。キャラクター・公式の意匠は使っていない -->
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fa5"/><stop offset="1" stop-color="#7a5cf0"/></linearGradient></defs>
+<rect x="6" y="10" width="52" height="48" rx="13" fill="url(#g)"/>
+<path d="M6 25h52" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>
+<path d="M21 5v11M43 5v11" stroke="#2a2140" stroke-width="4.5"/>
+<path d="M32 50c-8-5.500-11-9-11-13a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-3 7.500-11 13z" fill="#fff"/>
+<path d="M54 0c.7 5 2.300 6.600 7.300 7.300-5 .7-6.600 2.300-7.300 7.300-.7-5-2.300-6.600-7.300-7.300 5-.7 6.600-2.300 7.300-7.300z" fill="#ffc94d"/>
+</svg>
