@@ -4,6 +4,9 @@ name: daily-build
 on:
   schedule:
     - cron: "10 15 * * *"   # UTC 15:10 = 日本時間 0:10
+  push:
+    branches: [main]
+    paths: ["data/**", "content/**", "static/**", "build.py"]   # スマホから楽天のリンクを足したときも、すぐ作り直す
   workflow_dispatch:
 permissions:
   contents: write
