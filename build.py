@@ -687,6 +687,18 @@ def main():
         n += 1
     print(f"作成：商品ごとのページ {n}件（docs/i-*.html）")
 
+    # 検索エンジン向けのページ一覧（公開先の URL が決まっていて、検索に出す設定のときだけ）
+    base = (site.get("base_url") or "").rstrip("/")
+    if base and not site.get("noindex"):
+        names = sorted(f.name for f in OUT.glob("*.html"))
+        locs = [base + "/" + ("" if x == "index.html" else x) for x in names]
+        xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        last = max(parse_date(r["checked"], "checked") for r in cal_rows).isoformat()
+        xml += [f"<url><loc>{e(u)}</loc><lastmod>{last}</lastmod></url>" for u in locs]
+        xml.append("</urlset>")
+        (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8", newline="\n")
+        print(f"作成：docs/sitemap.xml（{len(locs)}ページ）")
+
     problems, external = check(OUT)
     print(f"基準の日：{today}　外部リンク：{len(external)}件（公式ページ。開けるかは手で確認）")
     if problems:
