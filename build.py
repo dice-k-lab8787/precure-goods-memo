@@ -431,6 +431,7 @@ def layout(site, meta, body, pages, ctx, updated):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {'<meta name="robots" content="noindex, nofollow">' if site.get("noindex") else ""}
+{f'<meta name="google-site-verification" content="{e(site["google_site_verification"])}">' if site.get("google_site_verification") else ""}
 <title>{e(title)}</title>
 <meta name="description" content="{e(meta["description"])}">
 <meta property="og:title" content="{e(title)}">
