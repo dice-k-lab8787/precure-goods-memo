@@ -3,7 +3,10 @@
 name: daily-build
 on:
   schedule:
+    # GitHub の予約実行は混雑で何時間も遅れることがあるため、夜中に3回。中身が変わらなければ送らない
     - cron: "10 15 * * *"   # UTC 15:10 = 日本時間 0:10
+    - cron: "47 16 * * *"   # UTC 16:47 = 日本時間 1:47
+    - cron: "23 19 * * *"   # UTC 19:23 = 日本時間 4:23
   push:
     branches: [main]
     paths: ["data/**", "content/**", "static/**", "build.py"]   # スマホから楽天のリンクを足したときも、すぐ作り直す
