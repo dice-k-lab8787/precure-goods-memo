@@ -392,3 +392,4 @@ footer.site #ad { scroll-margin-top: 90px; }
 .jump a:hover { border-color: var(--pink); }
 main h2[id] { scroll-margin-top: 90px; }
 @media (min-width: 700px) { .jump { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.timeline li[hidden] { display: none; }

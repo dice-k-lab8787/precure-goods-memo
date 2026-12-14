@@ -1,0 +1,33 @@
+# 週に1回、まだ写真のない商品が楽天市場に「希望小売価格以下」で出ていないかを調べ、
+# 見つかったら Issue（通知）を作る。鍵（RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY）がなければ何もしない。
+name: rakuten-watch
+on:
+  schedule:
+    - cron: "40 22 * * 0"   # UTC 日曜 22:40 = 日本時間 月曜 7:40
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/rakuten_watch.py
+        env:
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+      - name: 見つかった商品を通知にする（同じ商品の通知が開いていれば作らない）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          for f in out/rakuten_watch/*.md; do
+            id=$(basename "$f" .md)
+            title="楽天に出ました：$id"
+            n=$(gh issue list --state open --search "\"$title\" in:title" --json number -q 'length')
+            if [ "$n" = "0" ]; then gh issue create --title "$title" --body-file "$f"; fi
+          done

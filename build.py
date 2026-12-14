@@ -265,7 +265,8 @@ def item_page(row, today, ctx):
     who = "".join(f"<li>{e(w)}</li>" for w in rec["who"].split("|") if w)
     out = [
         '<p class="back"><a href="index.html">← 締切カレンダーにもどる</a></p>',
-        '<div class="item-head">', date_tile(row, kind), "<div>",
+        '<div class="item-head"' + (f' data-deadline="{row["_deadline"].isoformat()}"' if row["_deadline"] else "") + ">",
+        date_tile(row, kind), "<div>",
         f'<p class="meta"><span class="tag t-{TAGS[tag]}">{e(tag)}</span> <span class="badge {kind}">{e(label)}</span></p>',
         f'<h1>{e(row["name"])}</h1>',
         f'<p class="series">{e(row["series"])}</p>',
@@ -329,9 +330,9 @@ def hero(rows, today, site, updated):
         inner = f'<span class="w">{WEEKDAYS[wd]}</span><span class="n">{label}</span>'
         if hits:
             inner += f'<span class="c">{len(hits)}件</span>'
-            out.append(f'<li><a class="{cls} has" href="#{e(hits[0]["id"])}" title="{e(hits[0]["name"])}">{inner}</a></li>')
+            out.append(f'<li data-date="{day.isoformat()}"><a class="{cls} has" href="#{e(hits[0]["id"])}" title="{e(hits[0]["name"])}">{inner}</a></li>')
         else:
-            out.append(f'<li><span class="{cls}">{inner}</span></li>')
+            out.append(f'<li data-date="{day.isoformat()}"><span class="{cls}">{inner}</span></li>')
     out.append("</ol></div></section>")
     return "\n".join(out)
 
@@ -408,7 +409,7 @@ def layout(site, meta, body, pages, ctx, updated):
         f'<a href="{"index" if p["slug"] == "index" else p["slug"]}.html"'
         + (' aria-current="page"' if p["slug"] == meta["slug"] else "")
         + f'>{e(p["nav"])}</a>'
-        for p in pages
+        for p in pages if p["nav"] != "-"  # nav: - のページはメニューに出さない（過去の回など）
     )
     # 広告の表示：ページの頭には短い1行（景品表示法のステマ規制では、末尾だけの表示は「分かりにくい表示」の例）。
     # くわしい説明はページの下（#ad）に置く。
@@ -476,14 +477,43 @@ def layout(site, meta, body, pages, ctx, updated):
     }});
   }});
 }})();
-/* 「あと◯日」を、見た日の日付（日本時間）で数え直す。ページを作り直さなくても毎日変わる */
+/* 「あと◯日」・受付終了を、見た日の日付（日本時間）で判定し直す。
+   ページの作り直し（GitHub Actions）が遅れても、0時を過ぎたらすぐ切り替わる */
 (function () {{
   var now = new Date(Date.now() + 9 * 3600 * 1000);
   var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  function daysTo(iso) {{ var p = iso.split("-"); return Math.round((Date.UTC(+p[0], p[1] - 1, +p[2]) - today) / 86400000); }}
+  /* 締切を過ぎたカードを「受付が終わったもの」へ移す */
+  function moveEnded(c) {{
+    var openSec = document.getElementById("open");
+    if (!openSec || !c.closest(".cal") || c.closest(".endedbox")) return;
+    var box = document.querySelector(".endedbox");
+    if (!box) {{
+      var sec = document.createElement("section"); sec.className = "cal";
+      sec.innerHTML = '<details class="endedbox"><summary><h2 id="ended">受付が終わったもの</h2></summary><div class="grid"></div></details>';
+      document.querySelector("main").appendChild(sec); box = sec.querySelector(".endedbox");
+    }}
+    var grid = box.querySelector(".grid"); grid.insertBefore(c, grid.firstChild);
+    var h = box.querySelector("h2"); h.textContent = "受付が終わったもの（" + grid.querySelectorAll(".card").length + "件）";
+  }}
+  /* 商品ごとのページのバッジ */
+  var head = document.querySelector(".item-head[data-deadline]");
+  if (head) {{
+    var l = daysTo(head.dataset.deadline), b = head.querySelector(".badge"), t = head.querySelector(".date");
+    if (b) {{
+      if (l < 0) {{ b.className = "badge ended"; b.textContent = "受付終了"; if (t) t.className = "date ended"; }}
+      else b.textContent = l === 0 ? "受付中・今日まで" : "受付中・あと" + l + "日";
+    }}
+  }}
+  /* 日めくり：きのう以前の日を消し、今日に印を付ける */
+  document.querySelectorAll(".timeline li[data-date]").forEach(function (li) {{
+    var l = daysTo(li.dataset.date), d = li.firstElementChild;
+    if (l < 0) {{ li.hidden = true; return; }}
+    if (d) d.classList.toggle("today", l === 0);
+  }});
   var first = null, open = 0, week = 0;
   document.querySelectorAll(".card[data-deadline]").forEach(function (c) {{
-    var p = c.dataset.deadline.split("-");
-    var left = Math.round((Date.UTC(+p[0], p[1] - 1, +p[2]) - today) / 86400000);
+    var left = daysTo(c.dataset.deadline);
     var badge = c.querySelector(".badge"), tile = c.querySelector(".date");
     if (!badge) return;
     c.classList.toggle("soon", left >= 0 && left <= 3);
@@ -491,6 +521,7 @@ def layout(site, meta, body, pages, ctx, updated):
     if (left < 0) {{
       c.classList.add("ended"); badge.className = "badge ended"; badge.textContent = "受付終了";
       if (tile) tile.className = "date ended";
+      moveEnded(c);
       return;
     }}
     badge.textContent = left === 0 ? "受付中・今日まで" : "受付中・あと" + left + "日";
