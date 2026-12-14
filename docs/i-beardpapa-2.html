@@ -25,12 +25,12 @@
 <body>
 <header class="site"><div class="bar">
 <p class="sitename"><a href="index.html"><img src="mark.svg" alt="" width="34" height="34">プリキュアびより（非公式）</a></p>
-<nav><a href="index.html">最新の締切カレンダー</a> <a href="vol1.html">vol.1</a> <a href="christmas-toys.html">クリスマスのおもちゃ選び</a> <a href="about.html">このサイトについて</a></nav>
+<nav><a href="index.html">最新の締切カレンダー</a> <a href="weekly.html">週刊まとめ</a> <a href="christmas-toys.html">クリスマスのおもちゃ選び</a> <a href="about.html">このサイトについて</a></nav>
 </div></header>
 <main>
 
 <p class="back"><a href="index.html">← 締切カレンダーにもどる</a></p>
-<div class="item-head">
+<div class="item-head" data-deadline="2026-12-31">
 <div class="date open"><span class="mon">12月</span><span class="day">31</span><span class="wd">木曜</span></div>
 <div>
 <p class="meta"><span class="tag t-sweets">スイーツ</span> <span class="badge open">受付中・あと17日</span></p>
@@ -78,14 +78,43 @@
     });
   });
 })();
-/* 「あと◯日」を、見た日の日付（日本時間）で数え直す。ページを作り直さなくても毎日変わる */
+/* 「あと◯日」・受付終了を、見た日の日付（日本時間）で判定し直す。
+   ページの作り直し（GitHub Actions）が遅れても、0時を過ぎたらすぐ切り替わる */
 (function () {
   var now = new Date(Date.now() + 9 * 3600 * 1000);
   var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  function daysTo(iso) { var p = iso.split("-"); return Math.round((Date.UTC(+p[0], p[1] - 1, +p[2]) - today) / 86400000); }
+  /* 締切を過ぎたカードを「受付が終わったもの」へ移す */
+  function moveEnded(c) {
+    var openSec = document.getElementById("open");
+    if (!openSec || !c.closest(".cal") || c.closest(".endedbox")) return;
+    var box = document.querySelector(".endedbox");
+    if (!box) {
+      var sec = document.createElement("section"); sec.className = "cal";
+      sec.innerHTML = '<details class="endedbox"><summary><h2 id="ended">受付が終わったもの</h2></summary><div class="grid"></div></details>';
+      document.querySelector("main").appendChild(sec); box = sec.querySelector(".endedbox");
+    }
+    var grid = box.querySelector(".grid"); grid.insertBefore(c, grid.firstChild);
+    var h = box.querySelector("h2"); h.textContent = "受付が終わったもの（" + grid.querySelectorAll(".card").length + "件）";
+  }
+  /* 商品ごとのページのバッジ */
+  var head = document.querySelector(".item-head[data-deadline]");
+  if (head) {
+    var l = daysTo(head.dataset.deadline), b = head.querySelector(".badge"), t = head.querySelector(".date");
+    if (b) {
+      if (l < 0) { b.className = "badge ended"; b.textContent = "受付終了"; if (t) t.className = "date ended"; }
+      else b.textContent = l === 0 ? "受付中・今日まで" : "受付中・あと" + l + "日";
+    }
+  }
+  /* 日めくり：きのう以前の日を消し、今日に印を付ける */
+  document.querySelectorAll(".timeline li[data-date]").forEach(function (li) {
+    var l = daysTo(li.dataset.date), d = li.firstElementChild;
+    if (l < 0) { li.hidden = true; return; }
+    if (d) d.classList.toggle("today", l === 0);
+  });
   var first = null, open = 0, week = 0;
   document.querySelectorAll(".card[data-deadline]").forEach(function (c) {
-    var p = c.dataset.deadline.split("-");
-    var left = Math.round((Date.UTC(+p[0], p[1] - 1, +p[2]) - today) / 86400000);
+    var left = daysTo(c.dataset.deadline);
     var badge = c.querySelector(".badge"), tile = c.querySelector(".date");
     if (!badge) return;
     c.classList.toggle("soon", left >= 0 && left <= 3);
@@ -93,6 +122,7 @@
     if (left < 0) {
       c.classList.add("ended"); badge.className = "badge ended"; badge.textContent = "受付終了";
       if (tile) tile.className = "date ended";
+      moveEnded(c);
       return;
     }
     badge.textContent = left === 0 ? "受付中・今日まで" : "受付中・あと" + left + "日";
